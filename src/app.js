@@ -29,7 +29,7 @@ Session: ${GLib.getenv('XDG_SESSION_DESKTOP') ?? 'UNknown'} (${GLib.getenv('XDG_
 Language: ${GLib.getenv('LANG') ?? 'Unknown'}
 
 Versions:
-- Foliate ${pkg.version}
+- Folivox ${pkg.version}
 - GJS ${getGJSVersion()}
 - GTK ${getImportVersion(Gtk)}
 - Adwaita ${getImportVersion(imports.gi.Adw)}
@@ -455,6 +455,10 @@ export const Application = GObject.registerClass({
             // they will be shown in the "About" dialog
             translator_credits: _('translator-credits'),
             license_type: Gtk.License.GPL_3_0,
+            website: 'https://github.com/ErRusso/folivox',
+            issue_url: 'https://github.com/ErRusso/folivox/issues',
+            support_url: 'https://github.com/ErRusso/folivox/blob/main/docs/faq.md',
+            debug_info: getDebugInfo(),
         })
         win.add_link(_('Original Foliate'), 'https://github.com/johnfactotum/foliate')
         win.add_legal_section('foliate-js', null, Gtk.License.MIT_X11, null)

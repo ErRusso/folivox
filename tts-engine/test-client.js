@@ -70,6 +70,6 @@ async function main() {
     }
 }
 
-main().catch(e => (failed = true, logError(e))).finally(() => loop.quit())
+main().catch(e => (failed = true, console.error(e))).finally(() => loop.quit())
 loop.run()
 exit(failed ? 1 : 0)

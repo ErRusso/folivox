@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Does this also happen in Foliate?
+    url: https://github.com/johnfactotum/foliate/issues
+    about: Report problems of the reader itself to Foliate.

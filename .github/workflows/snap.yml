@@ -1,22 +1,31 @@
-name: Build test Folivox Snap
+name: Snap package
+
 on:
   push:
-    branches:
-      - gtk4
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths: [snapcraft.yaml, snap-local/**, tts-engine/**, meson.build, .github/workflows/snap.yml]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   snap:
-    name: Build snap
-    runs-on: ubuntu-latest
+    name: Snap package
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v4
-      with:
-        submodules: 'true'
-    - uses: canonical/action-build@v1
-      id: snapcraft
-    - uses: actions/upload-artifact@v4
-      if: ${{ github.event_name == 'release' }} #uploads the snap only if it's a release
-      with:
-        name: folivox-snap
-        path: ${{ steps.snapcraft.outputs.snap }}
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: canonical/action-build@v1
+        id: snapcraft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: folivox-snap
+          path: ${{ steps.snapcraft.outputs.snap }}
