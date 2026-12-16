@@ -1,12 +1,22 @@
+<img src="data/io.github.errusso.Folivox.svg" width="96" alt="">
+
 # Folivox
+
+[![CI](https://github.com/ErRusso/folivox/actions/workflows/ci.yml/badge.svg)](https://github.com/ErRusso/folivox/actions/workflows/ci.yml)
+[![Debian package](https://github.com/ErRusso/folivox/actions/workflows/deb.yml/badge.svg)](https://github.com/ErRusso/folivox/actions/workflows/deb.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](COPYING)
 
 Read e-books, or let them read to you. Folivox is a fork of
 [Foliate](https://github.com/johnfactotum/foliate) by John Factotum, with local AI
-voices. License: GPL-3.0-or-later, as Foliate.
+voices.
+
+![Folivox reads a book and highlights the sentence](data/screenshots/folivox.png)
 
 ## Run
 
 ```
+git clone --recurse-submodules https://github.com/ErRusso/folivox.git
+cd folivox
 ./run.sh
 ```
 
@@ -53,11 +63,15 @@ Each voice has its own license. Look at its model card before you publish audio.
 - Chinese: English words inside the text are read poorly.
 - Piper voices with several speakers are not listed.
 
-## Test
+## Contribute
 
-```
-cd tts-engine
-cargo test
-cargo build --release
-FOLIVOX_TTS_ENGINE=$PWD/target/release/folivox-tts gjs -m test-client.js
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md). Questions are in the [FAQ](docs/faq.md) and
+[troubleshooting](docs/troubleshooting.md).
+
+## Licenses
+
+Folivox is GPL-3.0-or-later, as Foliate. It uses
+[foliate-js](https://github.com/johnfactotum/foliate-js) (MIT),
+[Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0),
+[Piper voices](https://huggingface.co/rhasspy/piper-voices) (a license for each voice),
+ONNX Runtime (MIT) and espeak-ng (GPL-3.0).

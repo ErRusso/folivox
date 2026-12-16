@@ -12,4 +12,13 @@
   <developer id="io.github.errusso"><name>ErRusso</name></developer>
   <url type="homepage">https://github.com/ErRusso/folivox</url>
   <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/ErRusso/folivox/main/data/screenshots/folivox.png</image>
+      <caption>A book that reads to you</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.0" date="2026-12-16"/>
+  </releases>
 </component>

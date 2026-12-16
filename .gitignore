@@ -18,5 +18,6 @@ __pycache__
 *_source.tar.bz2
 snap/.snapcraft
 data/gschemas.compiled
+tts-engine/target/
 .flatpak-builder/
 build-flatpak/

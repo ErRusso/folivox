@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happens, and how to make it happen
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Folivox version
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Install method
+      options: [run.sh, Meson, Flatpak, Snap, Debian package]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Book language, model and voice
+      description: For read-aloud problems. Write "-" if it is not about read-aloud.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Debugging information
+      description: Menu, About, Troubleshooting, Debugging Information, Copy Text
+      render: text
