@@ -15,7 +15,7 @@ fn single(kana: char) -> Option<&'static str> {
         ゃja やja ゅjɯ ゆjɯ ょjo よjo らɾa りɾʲi るɾɯ れɾe ろɾo ゎβa わβa ゐi ゑe をo ゔvɯ ゕka ゖke";
     TABLE.split_whitespace().find_map(|entry| {
         let mut chars = entry.chars();
-        (chars.next() == Some(kana)).then(|| chars.as_str())
+        (chars.next() == Some(kana)).then_some(chars.as_str())
     })
 }
 
@@ -27,7 +27,7 @@ fn pair(a: char, b: char) -> Option<&'static str> {
         みゃmʲa みゅmʲɨ みょmʲo りゃɾʲa りゅɾʲɨ りょɾʲo ゔぁva ゔぃvʲi ゔぇve ゔぉvo ゔゅbʲɨ ゔょbʲo";
     TABLE.split_whitespace().find_map(|entry| {
         let mut chars = entry.chars();
-        (chars.next() == Some(a) && chars.next() == Some(b)).then(|| chars.as_str())
+        (chars.next() == Some(a) && chars.next() == Some(b)).then_some(chars.as_str())
     })
 }
 

@@ -55,11 +55,11 @@ parts:
       - --prefix=/snap/folivox/current/usr
     build-environment:
       - PKG_CONFIG_PATH: /snap/webkitgtk-6-gnome-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET/pkgconfig:$PKG_CONFIG_PATH
-      - PATH: $HOME/.cargo/bin:$PATH
     override-pull: |
       craftctl default
       sed -i '1c#!/snap/folivox/current/gnome-platform/usr/bin/gjs -m' src/main.js
     override-build: |
+      # rustup from apt: the rustup snap cannot run next to the GNOME SDK snap.
       rustup default stable
       craftctl default
     build-packages:
@@ -67,9 +67,9 @@ parts:
       - g++
       - libasound2-dev
       - pkg-config
+      - rustup
       - xmlstarlet
     build-snaps:
-      - rustup
       - webkitgtk-6-gnome-2404-sdk/latest/stable
     stage-packages:
       - curl

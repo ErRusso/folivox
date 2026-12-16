@@ -261,10 +261,10 @@ fn serve() {
             Some(Message::Quit) => break,
             _ => {}
         }
-        if utterance.as_mut().is_some_and(Utterance::poll) {
-            if let Some(u) = utterance.take() {
-                emit(Event::End { id: u.id });
-            }
+        if utterance.as_mut().is_some_and(Utterance::poll)
+            && let Some(u) = utterance.take()
+        {
+            emit(Event::End { id: u.id });
         }
     }
 }
