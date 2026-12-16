@@ -1,7 +1,10 @@
 //! Japanese: readings from jpreprocess (OpenJTalk in Rust), then the kana
 //! table of `misaki.cutlet`, which Kokoro v1.0 was trained with.
 
-use jpreprocess::{DefaultTokenizer, JPreprocess, JPreprocessConfig, SystemDictionaryConfig, kind::JPreprocessDictionaryKind};
+use jpreprocess::{
+    DefaultTokenizer, JPreprocess, JPreprocessConfig, SystemDictionaryConfig,
+    kind::JPreprocessDictionaryKind,
+};
 
 pub struct Japanese(JPreprocess<DefaultTokenizer>);
 
@@ -96,19 +99,31 @@ impl Japanese {
             user_dictionary: None,
         };
         #[allow(deprecated)]
-        JPreprocess::from_config(config).map(Self).map_err(|e| e.to_string())
+        JPreprocess::from_config(config)
+            .map(Self)
+            .map_err(|e| e.to_string())
     }
 
     pub fn phonemize(&self, text: &str) -> Result<String, String> {
         let mut njd = self.0.text_to_njd(text).map_err(|e| e.to_string())?;
         njd.preprocess();
         // cutlet writes the past ending and the parts of a number as one word.
-        let numeral = |s: &str| !s.is_empty() && s.chars().all(|c| "0123456789０１２３４５６７８９一二三四五六七八九十百千万億".contains(c));
+        let numeral = |s: &str| {
+            !s.is_empty()
+                && s.chars().all(|c| {
+                    "0123456789０１２３４５６７８９一二三四五六七八九十百千万億".contains(c)
+                })
+        };
         let mut previous_surface = String::new();
         let mut words: Vec<(Vec<char>, String)> = Vec::new();
         for node in &njd.nodes {
             let punct: String = node.get_string().chars().filter_map(punctuation).collect();
-            let reading: Vec<char> = node.get_pron().to_pure_string().chars().map(hiragana).collect();
+            let reading: Vec<char> = node
+                .get_pron()
+                .to_pure_string()
+                .chars()
+                .map(hiragana)
+                .collect();
             let surface = node.get_string();
             let joins = node.get_chain_flag() == Some(true)
                 && (surface == "た" || numeral(surface) && numeral(&previous_surface));
@@ -142,6 +157,10 @@ impl Japanese {
             }
         }
         // As cutlet: no space after a small tsu.
-        Ok(out.trim().replace("ʔ ", "ʔ").replace('(', "«").replace(')', "»"))
+        Ok(out
+            .trim()
+            .replace("ʔ ", "ʔ")
+            .replace('(', "«")
+            .replace(')', "»"))
     }
 }

@@ -33,7 +33,12 @@ const GAP_SECONDS: f32 = 0.25;
 #[derive(Deserialize)]
 #[serde(tag = "cmd", rename_all = "lowercase")]
 enum Command {
-    Speak { id: u64, ssml: String, voice: String, speed: f32 },
+    Speak {
+        id: u64,
+        ssml: String,
+        voice: String,
+        speed: f32,
+    },
     Stop,
 }
 
@@ -54,9 +59,18 @@ struct Job {
 
 enum Message {
     Command(Command),
-    Audio { generation: u64, mark: Option<String>, audio: Audio },
-    Done { generation: u64 },
-    Failed { generation: u64, message: String },
+    Audio {
+        generation: u64,
+        mark: Option<String>,
+        audio: Audio,
+    },
+    Done {
+        generation: u64,
+    },
+    Failed {
+        generation: u64,
+        message: String,
+    },
     Quit,
 }
 
@@ -82,13 +96,20 @@ fn synthesize(jobs: Receiver<Job>, out: Sender<Message>, current: Arc<AtomicU64>
                 let mut audio = speaker.speak(&segment.text, speed)?;
                 let gap = (audio.rate as f32 * GAP_SECONDS / speed) as usize;
                 audio.samples.resize(audio.samples.len() + gap, 0.0);
-                let _ = out.send(Message::Audio { generation, mark: segment.mark, audio });
+                let _ = out.send(Message::Audio {
+                    generation,
+                    mark: segment.mark,
+                    audio,
+                });
             }
             Ok::<_, String>(())
         })();
         let _ = out.send(match result {
             Ok(()) => Message::Done { generation },
-            Err(message) => Message::Failed { generation, message },
+            Err(message) => Message::Failed {
+                generation,
+                message,
+            },
         });
     }
 }
@@ -117,10 +138,17 @@ impl Utterance {
     /// Reports the marks of buffers that started. Returns true at the end.
     fn poll(&mut self) -> bool {
         let playing = self.player.len();
-        let started = if playing == 0 { self.queued } else { self.queued - playing + 1 };
+        let started = if playing == 0 {
+            self.queued
+        } else {
+            self.queued - playing + 1
+        };
         while self.started < started {
             if let Some(Some(mark)) = self.marks.pop_front() {
-                emit(Event::Mark { id: self.id, mark: &mark });
+                emit(Event::Mark {
+                    id: self.id,
+                    mark: &mark,
+                });
             }
             self.started += 1;
         }
@@ -149,7 +177,7 @@ fn serve() {
 
     let mut sink: Option<MixerDeviceSink> = None;
     let mut utterance: Option<Utterance> = None;
-        loop {
+    loop {
         let message = match rx.recv_timeout(Duration::from_millis(20)) {
             Ok(message) => Some(message),
             Err(RecvTimeoutError::Timeout) => None,
@@ -157,7 +185,12 @@ fn serve() {
         };
         let generation_now = current.load(Ordering::SeqCst);
         match message {
-            Some(Message::Command(Command::Speak { id, ssml, voice, speed })) => {
+            Some(Message::Command(Command::Speak {
+                id,
+                ssml,
+                voice,
+                speed,
+            })) => {
                 utterance = None;
                 let generation = current.fetch_add(1, Ordering::SeqCst) + 1;
                 if sink.is_none() {
@@ -167,7 +200,10 @@ fn serve() {
                             sink = Some(device);
                         }
                         Err(e) => {
-                            emit(Event::Error { id, message: &format!("No audio output: {e}") });
+                            emit(Event::Error {
+                                id,
+                                message: &format!("No audio output: {e}"),
+                            });
                             continue;
                         }
                     }
@@ -181,17 +217,27 @@ fn serve() {
                     queued: 0,
                     synthesized: false,
                 });
-                let _ = job_tx.send(Job { generation, ssml, voice, speed });
+                let _ = job_tx.send(Job {
+                    generation,
+                    ssml,
+                    voice,
+                    speed,
+                });
             }
             Some(Message::Command(Command::Stop)) => {
                 current.fetch_add(1, Ordering::SeqCst);
                 // Dropping the player stops its sound.
                 utterance = None;
             }
-            Some(Message::Audio { generation, mark, audio }) if generation == generation_now => {
+            Some(Message::Audio {
+                generation,
+                mark,
+                audio,
+            }) if generation == generation_now => {
                 if let Some(u) = &mut utterance {
                     let rate = NonZero::new(audio.rate).expect("sample rate is not zero");
-                    u.player.append(SamplesBuffer::new(NonZero::<u16>::MIN, rate, audio.samples));
+                    u.player
+                        .append(SamplesBuffer::new(NonZero::<u16>::MIN, rate, audio.samples));
                     u.marks.push_back(mark);
                     u.queued += 1;
                 }
@@ -201,9 +247,15 @@ fn serve() {
                     u.synthesized = true;
                 }
             }
-            Some(Message::Failed { generation, message }) if generation == generation_now => {
+            Some(Message::Failed {
+                generation,
+                message,
+            }) if generation == generation_now => {
                 if let Some(u) = utterance.take() {
-                    emit(Event::Error { id: u.id, message: &message });
+                    emit(Event::Error {
+                        id: u.id,
+                        message: &message,
+                    });
                 }
             }
             Some(Message::Quit) => break,
@@ -227,11 +279,20 @@ fn write_wav(voice: &str, path: &str, text: &str) -> Result<(), String> {
     let mut wav = [b"RIFF".as_slice(), &(36 + size).to_le_bytes(), b"WAVEfmt "].concat();
     wav.extend(16u32.to_le_bytes());
     wav.extend([1u16, 1].iter().flat_map(|v| v.to_le_bytes()));
-    wav.extend([audio.rate, audio.rate * 2].iter().flat_map(|v| v.to_le_bytes()));
+    wav.extend(
+        [audio.rate, audio.rate * 2]
+            .iter()
+            .flat_map(|v| v.to_le_bytes()),
+    );
     wav.extend([2u16, 16].iter().flat_map(|v| v.to_le_bytes()));
     wav.extend(b"data");
     wav.extend(size.to_le_bytes());
-    wav.extend(audio.samples.iter().flat_map(|s| ((s.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes()));
+    wav.extend(
+        audio
+            .samples
+            .iter()
+            .flat_map(|s| ((s.clamp(-1.0, 1.0) * 32767.0) as i16).to_le_bytes()),
+    );
     std::fs::write(path, wav).map_err(|e| e.to_string())
 }
 

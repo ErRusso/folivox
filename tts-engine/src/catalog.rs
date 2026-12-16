@@ -45,7 +45,8 @@ struct Entry<'a> {
 }
 
 fn voices() -> Vec<Voice> {
-    serde_json::from_str(include_str!("../data/voices.json")).expect("embedded catalog is valid JSON")
+    serde_json::from_str(include_str!("../data/voices.json"))
+        .expect("embedded catalog is valid JSON")
 }
 
 fn files(voice: &Voice) -> Vec<File> {
@@ -72,28 +73,56 @@ pub fn list() {
     let entries: Vec<Entry> = voices
         .iter()
         .map(|voice| {
-            let size = files(voice).iter().filter(|f| !present(&dir, f)).map(|f| f.size).sum();
-            Entry { id: &voice.id, lang: &voice.lang, language: &voice.language, label: &voice.label, installed: size == 0, size }
+            let size = files(voice)
+                .iter()
+                .filter(|f| !present(&dir, f))
+                .map(|f| f.size)
+                .sum();
+            Entry {
+                id: &voice.id,
+                lang: &voice.lang,
+                language: &voice.language,
+                label: &voice.label,
+                installed: size == 0,
+                size,
+            }
         })
         .collect();
-    println!("{}", serde_json::to_string(&entries).expect("entries serialize"));
+    println!(
+        "{}",
+        serde_json::to_string(&entries).expect("entries serialize")
+    );
 }
 
 fn checksum(program: &str, path: &Path) -> Result<String, String> {
-    let out = Command::new(program).arg(path).output().map_err(|e| format!("{program}: {e}"))?;
-    Ok(String::from_utf8_lossy(&out.stdout).split_whitespace().next().unwrap_or_default().to_owned())
+    let out = Command::new(program)
+        .arg(path)
+        .output()
+        .map_err(|e| format!("{program}: {e}"))?;
+    Ok(String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap_or_default()
+        .to_owned())
 }
 
 pub fn install(id: &str) -> Result<(), String> {
     let voices = voices();
-    let voice = voices.iter().find(|v| v.id == id).ok_or_else(|| format!("Unknown voice {id}"))?;
+    let voice = voices
+        .iter()
+        .find(|v| v.id == id)
+        .ok_or_else(|| format!("Unknown voice {id}"))?;
     let dir = data_dir();
-    let missing: Vec<File> = files(voice).into_iter().filter(|f| !present(&dir, f)).collect();
+    let missing: Vec<File> = files(voice)
+        .into_iter()
+        .filter(|f| !present(&dir, f))
+        .collect();
     let total: u64 = missing.iter().map(|f| f.size).sum();
     let mut done = 0;
     for file in &missing {
         let target = dir.join(&file.path);
-        std::fs::create_dir_all(target.parent().expect("file has a parent")).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(target.parent().expect("file has a parent"))
+            .map_err(|e| e.to_string())?;
         let part = target.with_extension("part");
         let mut curl = Command::new("curl")
             .args(["-fsSL", "--retry", "3", "-o"])
@@ -119,7 +148,10 @@ pub fn install(id: &str) -> Result<(), String> {
         };
         if !good {
             let _ = std::fs::remove_file(&part);
-            return Err(format!("The download of {} is damaged. Try again.", file.path));
+            return Err(format!(
+                "The download of {} is damaged. Try again.",
+                file.path
+            ));
         }
         std::fs::rename(&part, &target).map_err(|e| e.to_string())?;
         done += file.size;

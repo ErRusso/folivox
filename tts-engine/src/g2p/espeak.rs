@@ -18,10 +18,18 @@ fn run(clause: &str, voice: &str, tie: bool) -> Result<String, String> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("Cannot run espeak-ng: {e}"))?;
-    child.stdin.take().expect("stdin is piped").write_all(clause.as_bytes()).map_err(|e| e.to_string())?;
+    child
+        .stdin
+        .take()
+        .expect("stdin is piped")
+        .write_all(clause.as_bytes())
+        .map_err(|e| e.to_string())?;
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
     if !out.status.success() {
-        return Err(format!("espeak-ng: {}", String::from_utf8_lossy(&out.stderr).trim()));
+        return Err(format!(
+            "espeak-ng: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
     }
     Ok(strip_language_flags(&String::from_utf8_lossy(&out.stdout)))
 }
@@ -77,8 +85,17 @@ pub fn kokoro(text: &str, voice: &str) -> Result<String, String> {
     let text = text.replace(['«', '“'], "\"").replace(['»', '”'], "\"");
     let mut ps = phonemize(&text, voice, true)?;
     for (old, new) in [
-        ("a^ɪ", "I"), ("a^ʊ", "W"), ("d^z", "ʣ"), ("d^ʒ", "ʤ"), ("e^ɪ", "A"), ("o^ʊ", "O"),
-        ("s^s", "S"), ("t^s", "ʦ"), ("t^ʃ", "ʧ"), ("ə^ʊ", "Q"), ("ɔ^ɪ", "Y"),
+        ("a^ɪ", "I"),
+        ("a^ʊ", "W"),
+        ("d^z", "ʣ"),
+        ("d^ʒ", "ʤ"),
+        ("e^ɪ", "A"),
+        ("o^ʊ", "O"),
+        ("s^s", "S"),
+        ("t^s", "ʦ"),
+        ("t^ʃ", "ʧ"),
+        ("ə^ʊ", "Q"),
+        ("ɔ^ɪ", "Y"),
     ] {
         ps = ps.replace(old, new);
     }

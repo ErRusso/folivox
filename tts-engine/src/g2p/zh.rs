@@ -36,12 +36,34 @@ fn syllable(pinyin: &str, tone: usize) -> String {
             _ => format!("i{rest}"),
         };
     } else if let Some(rest) = p.strip_prefix('w') {
-        s = if rest.starts_with('u') { rest.to_owned() } else { format!("u{rest}") };
+        s = if rest.starts_with('u') {
+            rest.to_owned()
+        } else {
+            format!("u{rest}")
+        };
     }
     let initials = [
-        ("zh", "ꭧ"), ("ch", "ꭧʰ"), ("sh", "ʂ"), ("b", "p"), ("p", "pʰ"), ("m", "m"), ("f", "f"),
-        ("d", "t"), ("t", "tʰ"), ("n", "n"), ("l", "l"), ("g", "k"), ("k", "kʰ"), ("h", "x"),
-        ("j", "ʨ"), ("q", "ʨʰ"), ("x", "ɕ"), ("r", "ɻ"), ("z", "ʦ"), ("c", "ʦʰ"), ("s", "s"),
+        ("zh", "ꭧ"),
+        ("ch", "ꭧʰ"),
+        ("sh", "ʂ"),
+        ("b", "p"),
+        ("p", "pʰ"),
+        ("m", "m"),
+        ("f", "f"),
+        ("d", "t"),
+        ("t", "tʰ"),
+        ("n", "n"),
+        ("l", "l"),
+        ("g", "k"),
+        ("k", "kʰ"),
+        ("h", "x"),
+        ("j", "ʨ"),
+        ("q", "ʨʰ"),
+        ("x", "ɕ"),
+        ("r", "ɻ"),
+        ("z", "ʦ"),
+        ("c", "ʦʰ"),
+        ("s", "s"),
     ];
     let (initial, ipa, mut rest) = initials
         .iter()
@@ -59,17 +81,46 @@ fn syllable(pinyin: &str, tone: usize) -> String {
     let last = match (initial, rest.as_str()) {
         ("zh" | "ch" | "sh" | "r", "i") => "ɻ̩0",
         ("z" | "c" | "s", "i") => "ɹ̩0",
-        (_, "a") => "a0", (_, "ai") => "ai̯0", (_, "an") => "a0n", (_, "ang") => "a0ŋ", (_, "ao") => "au̯0",
-        (_, "e") => "ɤ0", (_, "ei") => "ei̯0", (_, "en") => "ə0n", (_, "eng") => "ə0ŋ", (_, "i") => "i0",
-        (_, "ia") => "ja0", (_, "ian") => "jɛ0n", (_, "iang") => "ja0ŋ", (_, "iao") => "jau̯0", (_, "ie") => "je0",
-        (_, "in") => "i0n", (_, "iou") => "jou̯0", (_, "ing") => "i0ŋ", (_, "iong") => "jʊ0ŋ", (_, "ong") => "ʊ0ŋ",
-        (_, "ou") => "ou̯0", (_, "u") => "u0", (_, "uei") => "wei̯0", (_, "ua") => "wa0", (_, "uai") => "wai̯0",
-        (_, "uan") => "wa0n", (_, "uen") => "wə0n", (_, "uang") => "wa0ŋ", (_, "ueng") => "wə0ŋ",
-        (_, "uo" | "o") => "wo0", (_, "ü") => "y0", (_, "üe") => "ɥe0", (_, "üan") => "ɥɛ0n", (_, "ün") => "y0n",
+        (_, "a") => "a0",
+        (_, "ai") => "ai̯0",
+        (_, "an") => "a0n",
+        (_, "ang") => "a0ŋ",
+        (_, "ao") => "au̯0",
+        (_, "e") => "ɤ0",
+        (_, "ei") => "ei̯0",
+        (_, "en") => "ə0n",
+        (_, "eng") => "ə0ŋ",
+        (_, "i") => "i0",
+        (_, "ia") => "ja0",
+        (_, "ian") => "jɛ0n",
+        (_, "iang") => "ja0ŋ",
+        (_, "iao") => "jau̯0",
+        (_, "ie") => "je0",
+        (_, "in") => "i0n",
+        (_, "iou") => "jou̯0",
+        (_, "ing") => "i0ŋ",
+        (_, "iong") => "jʊ0ŋ",
+        (_, "ong") => "ʊ0ŋ",
+        (_, "ou") => "ou̯0",
+        (_, "u") => "u0",
+        (_, "uei") => "wei̯0",
+        (_, "ua") => "wa0",
+        (_, "uai") => "wai̯0",
+        (_, "uan") => "wa0n",
+        (_, "uen") => "wə0n",
+        (_, "uang") => "wa0ŋ",
+        (_, "ueng") => "wə0ŋ",
+        (_, "uo" | "o") => "wo0",
+        (_, "ü") => "y0",
+        (_, "üe") => "ɥe0",
+        (_, "üan") => "ɥɛ0n",
+        (_, "ün") => "y0n",
         _ => "",
     };
     // As `retone` in misaki: the syllabic consonants become ɨ.
-    format!("{ipa}{}", last.replace('0', t)).replace("ɻ̩", "ɨ").replace("ɹ̩", "ɨ")
+    format!("{ipa}{}", last.replace('0', t))
+        .replace("ɻ̩", "ɨ")
+        .replace("ɹ̩", "ɨ")
 }
 
 /// Splits "hao3" style tone numbers; no number means the neutral tone.
@@ -82,9 +133,15 @@ fn numbered(syllable_with_tone: &str) -> String {
 /// Integers as Chinese characters, so they are read as numbers.
 fn number(digits: &str) -> String {
     const D: [char; 10] = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-    let Ok(n) = digits.parse::<u64>() else { return digits.to_owned() };
+    let Ok(n) = digits.parse::<u64>() else {
+        return digits.to_owned();
+    };
     if digits.len() > 12 || (digits.starts_with('0') && digits.len() > 1) {
-        return digits.chars().filter_map(|c| c.to_digit(10)).map(|d| D[d as usize]).collect();
+        return digits
+            .chars()
+            .filter_map(|c| c.to_digit(10))
+            .map(|d| D[d as usize])
+            .collect();
     }
     fn group(n: u64) -> String {
         const D: [char; 10] = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -120,7 +177,9 @@ fn number(digits: &str) -> String {
         out.push_str(&group(part));
         out.push_str(name);
     }
-    out.strip_prefix("一十").map(|rest| format!("十{rest}")).unwrap_or(out)
+    out.strip_prefix("一十")
+        .map(|rest| format!("十{rest}"))
+        .unwrap_or(out)
 }
 
 impl Chinese {
@@ -164,7 +223,12 @@ impl Chinese {
                 continue;
             }
             if !run.is_empty() {
-                let words: Vec<String> = self.0.cut(&run, true).into_iter().map(|w| word(w.word)).collect();
+                let words: Vec<String> = self
+                    .0
+                    .cut(&run, true)
+                    .into_iter()
+                    .map(|w| word(w.word))
+                    .collect();
                 out.push_str(&words.join(" "));
                 run.clear();
             }
@@ -177,7 +241,10 @@ impl Chinese {
 }
 
 fn word(word: &str) -> String {
-    word.chars().filter_map(|c| c.to_pinyin()).map(|p| numbered(p.with_tone_num_end())).collect()
+    word.chars()
+        .filter_map(|c| c.to_pinyin())
+        .map(|p| numbered(p.with_tone_num_end()))
+        .collect()
 }
 
 #[cfg(test)]
@@ -186,7 +253,13 @@ mod tests {
 
     #[test]
     fn numbers_are_spelled() {
-        for (digits, spelled) in [("0", "零"), ("15", "十五"), ("105", "一百零五"), ("2026", "二千零二十六"), ("10000", "一万")] {
+        for (digits, spelled) in [
+            ("0", "零"),
+            ("15", "十五"),
+            ("105", "一百零五"),
+            ("2026", "二千零二十六"),
+            ("10000", "一万"),
+        ] {
             assert_eq!(number(digits), spelled);
         }
     }
