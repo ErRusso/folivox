@@ -45,20 +45,32 @@ mod tests {
     use super::*;
 
     fn seg(mark: Option<&str>, text: &str) -> Segment {
-        Segment { mark: mark.map(str::to_owned), text: text.to_owned() }
+        Segment {
+            mark: mark.map(str::to_owned),
+            text: text.to_owned(),
+        }
     }
 
     #[test]
     fn splits_at_marks_and_keeps_nested_text() {
         let ssml = r#"<speak xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en"><mark name="0"/>One
             <emphasis>big</emphasis> dog. <mark name="1"/>Two &amp; three.</speak>"#;
-        assert_eq!(segments(ssml).unwrap(), [seg(Some("0"), "One big dog."), seg(Some("1"), "Two & three.")]);
+        assert_eq!(
+            segments(ssml).unwrap(),
+            [
+                seg(Some("0"), "One big dog."),
+                seg(Some("1"), "Two & three.")
+            ]
+        );
     }
 
     #[test]
     fn keeps_text_before_the_first_mark() {
         let ssml = r#"<speak>tail. <mark name="3"/>Next.</speak>"#;
-        assert_eq!(segments(ssml).unwrap(), [seg(None, "tail."), seg(Some("3"), "Next.")]);
+        assert_eq!(
+            segments(ssml).unwrap(),
+            [seg(None, "tail."), seg(Some("3"), "Next.")]
+        );
     }
 
     #[test]

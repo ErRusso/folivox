@@ -22,9 +22,11 @@ pub fn data_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("FOLIVOX_TTS_DATA") {
         return dir.into();
     }
-    let base = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).unwrap_or_else(|| {
-        PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share")
-    });
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".local/share")
+        });
     base.join("folivox")
 }
 
@@ -73,7 +75,10 @@ impl Piper {
     fn load(model: &Path) -> Result<Self, String> {
         let config = std::fs::read(model.with_extension("onnx.json")).map_err(text_of)?;
         let config: PiperConfig = serde_json::from_slice(&config).map_err(text_of)?;
-        if !matches!(config.phoneme_type.as_deref(), None | Some("espeak" | "text" | "PhonemeType.ESPEAK")) {
+        if !matches!(
+            config.phoneme_type.as_deref(),
+            None | Some("espeak" | "text" | "PhonemeType.ESPEAK")
+        ) {
             return Err("This Piper voice uses a phoneme type that is not supported yet.".into());
         }
         let session = Session::builder()
@@ -108,7 +113,11 @@ impl Piper {
         };
         let ids = self.ids(&phonemes);
         let inference = &self.config.inference;
-        let scales = vec![inference.noise_scale, inference.length_scale, inference.noise_w];
+        let scales = vec![
+            inference.noise_scale,
+            inference.length_scale,
+            inference.noise_w,
+        ];
         let length = ids.len();
         let input = Tensor::from_array(([1usize, length], ids)).map_err(text_of)?;
         let lengths = Tensor::from_array(([1usize], vec![length as i64])).map_err(text_of)?;
@@ -117,7 +126,9 @@ impl Piper {
             .session
             .run(ort::inputs!["input" => input, "input_lengths" => lengths, "scales" => scales])
             .map_err(text_of)?;
-        let (_, samples) = outputs["output"].try_extract_tensor::<f32>().map_err(text_of)?;
+        let (_, samples) = outputs["output"]
+            .try_extract_tensor::<f32>()
+            .map_err(text_of)?;
         Ok(samples.to_vec())
     }
 }
@@ -147,7 +158,10 @@ fn kokoro_model() -> Result<KokoroModel, String> {
 fn pieces(mut phonemes: &str) -> Vec<&str> {
     let mut out = Vec::new();
     while phonemes.chars().count() > MAX_PHONEMES {
-        let limit = phonemes.char_indices().nth(MAX_PHONEMES).map_or(phonemes.len(), |(i, _)| i);
+        let limit = phonemes
+            .char_indices()
+            .nth(MAX_PHONEMES)
+            .map_or(phonemes.len(), |(i, _)| i);
         let head = &phonemes[..limit];
         let cut = head
             .rfind(['.', '!', '?', ',', ';', ':'])
@@ -164,8 +178,13 @@ impl Speaker {
     /// `id` is `kokoro:<voice>` or `piper:<voice>`. Its files must be installed.
     pub fn load(id: &str) -> Result<Self, String> {
         let missing = || format!("The voice {id} is not downloaded yet.");
-        let (engine, name) = id.split_once(':').ok_or_else(|| format!("Bad voice id {id}"))?;
-        if !name.chars().all(|c| c.is_alphanumeric() || "_-".contains(c)) {
+        let (engine, name) = id
+            .split_once(':')
+            .ok_or_else(|| format!("Bad voice id {id}"))?;
+        if !name
+            .chars()
+            .all(|c| c.is_alphanumeric() || "_-".contains(c))
+        {
             return Err(format!("Bad voice id {id}"));
         }
         let dir = data_dir();
@@ -195,7 +214,11 @@ impl Speaker {
                 };
                 match phonemizer {
                     None => Loaded::English(
-                        Box::new(Kokoro::new(kokoro_model()?, dir.join("voices"), OovFallback::Neural)),
+                        Box::new(Kokoro::new(
+                            kokoro_model()?,
+                            dir.join("voices"),
+                            OovFallback::Neural,
+                        )),
                         name.parse().map_err(text_of)?,
                     ),
                     Some(phonemizer) => Loaded::Kokoro(
@@ -207,7 +230,10 @@ impl Speaker {
             }
             _ => return Err(format!("Unknown engine {engine}")),
         };
-        Ok(Self { id: id.to_owned(), loaded })
+        Ok(Self {
+            id: id.to_owned(),
+            loaded,
+        })
     }
 
     pub fn rate(&self) -> u32 {
@@ -233,11 +259,16 @@ impl Speaker {
     pub fn speak(&mut self, text: &str, speed: f32) -> Result<Audio, String> {
         let rate = self.rate();
         if !text.chars().any(char::is_alphanumeric) {
-            return Ok(Audio { samples: Vec::new(), rate });
+            return Ok(Audio {
+                samples: Vec::new(),
+                rate,
+            });
         }
         let phonemes = self.phonemes(text)?;
         let samples = match &mut self.loaded {
-            Loaded::English(kokoro, blend) => kokoro.speak_raw(text, blend, 1.0).map_err(text_of)?,
+            Loaded::English(kokoro, blend) => {
+                kokoro.speak_raw(text, blend, 1.0).map_err(text_of)?
+            }
             Loaded::Kokoro(model, voice, _) => {
                 let mut samples = Vec::new();
                 for piece in pieces(phonemes.as_deref().unwrap_or_default()) {
@@ -247,8 +278,14 @@ impl Speaker {
             }
             Loaded::Piper(piper) => piper.speak(text)?,
         };
-        let samples = post::normalize_peak(post::trim_silence(&samples, post::TRIM_THRESHOLD), post::PEAK);
-        Ok(Audio { samples: tempo::stretch(&samples, rate, speed), rate })
+        let samples = post::normalize_peak(
+            post::trim_silence(&samples, post::TRIM_THRESHOLD),
+            post::PEAK,
+        );
+        Ok(Audio {
+            samples: tempo::stretch(&samples, rate, speed),
+            rate,
+        })
     }
 }
 
