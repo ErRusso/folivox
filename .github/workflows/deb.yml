@@ -19,7 +19,7 @@ jobs:
     name: Debian package
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - run: sudo apt-get update
@@ -28,7 +28,7 @@ jobs:
       # -d: rust comes from rustup, not from apt
       - run: dpkg-buildpackage -us -uc -nc -d
       - run: mv ../*.deb .
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: folivox-deb
           path: "*.deb"
