@@ -1,11 +1,9 @@
 name: Snap package
 
+# Run by hand only. The app needs GJS 1.82 and libadwaita 1.8. The core24 GNOME
+# runtime is older, and core26 has no WebKitGTK 6 runtime snap yet. Turn the push
+# and pull request triggers back on when that snap exists.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-    paths: [snapcraft.yaml, snap-local/**, tts-engine/**, meson.build, .github/workflows/snap.yml]
   workflow_dispatch:
 
 permissions:
