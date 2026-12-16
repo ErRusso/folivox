@@ -4,6 +4,12 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 # The build may have no home folder for cargo to write to.
 export CARGO_HOME = $(CURDIR)/debian/cargo-home
 
+# rustup finds its toolchains under HOME, which debhelper replaces during the
+# build. Keep the real place (`:=` reads it before that happens).
+ifndef RUSTUP_HOME
+export RUSTUP_HOME := $(HOME)/.rustup
+endif
+
 %:
 	dh $@
 

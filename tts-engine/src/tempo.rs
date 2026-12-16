@@ -5,7 +5,7 @@
 
 /// `speed` above 1 makes the audio shorter.
 pub fn stretch(input: &[f32], rate: u32, speed: f32) -> Vec<f32> {
-    let window = (rate as usize * 30) / 1000 & !1;
+    let window = ((rate as usize * 30) / 1000) & !1;
     if (speed - 1.0).abs() < 0.01 || input.len() < window * 2 {
         return input.to_vec();
     }
