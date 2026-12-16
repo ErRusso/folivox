@@ -1,30 +1,37 @@
-name: foliate
+name: folivox
 grade: stable
-adopt-info: foliate
+adopt-info: folivox
 license: GPL-3.0+
 base: core24
 confinement: strict
 compression: lzo
 platforms:
+  # The prebuilt ONNX Runtime exists for these two only.
   amd64:
   arm64:
-  armhf:
 layout:
   /usr/lib/$CRAFT_ARCH_TRIPLET/webkitgtk-6.0:
     bind: $SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET/webkitgtk-6.0
+  # Sound goes through ALSA to the PulseAudio server of the desktop.
+  /usr/lib/$CRAFT_ARCH_TRIPLET/alsa-lib:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET/alsa-lib
+  /usr/share/alsa:
+    bind: $SNAP/usr/share/alsa
+  /etc/asound.conf:
+    bind-file: $SNAP/etc/asound.conf
 slots:
-  foliate:
+  folivox:
     interface: dbus
     bus: session
-    name: com.github.johnfactotum.Foliate
+    name: io.github.errusso.Folivox
 plugs:
   webkitgtk-6-gnome-2404:
     interface: content
     target: $SNAP/webkitgtk-platform
     default-provider: webkitgtk-6-gnome-2404
 apps:
-  foliate:
-    command: usr/bin/foliate
+  folivox:
+    command: usr/bin/folivox
     extensions:
       - gnome
     plugs:
@@ -34,36 +41,46 @@ apps:
       - network-status
       - unity7
       - audio-playback
-    desktop: usr/share/applications/com.github.johnfactotum.Foliate.desktop
-    common-id: com.github.johnfactotum.Foliate
+    desktop: usr/share/applications/io.github.errusso.Folivox.desktop
+    common-id: io.github.errusso.Folivox
     environment:
-      SPEECHD_ADDRESS: "unix_socket:/run/user/$SNAP_UID/speech-dispatcher/speechd.sock"
+      ESPEAK_DATA_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET
       LD_LIBRARY_PATH: $SNAP/webkitgtk-platform/usr/lib:$SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET:$LD_LIBRARY_PATH
       GI_TYPELIB_PATH: $SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET/girepository-1.0:$SNAP/gnome-platform/usr/lib/$CRAFT_ARCH_TRIPLET/gjs/girepository-1.0:$SNAP/webkitgtk-platform/usr/lib/$CRAFT_ARCH_TRIPLET/girepository-1.0
 parts:
-  foliate:
+  folivox:
     plugin: meson
-    source: https://github.com/johnfactotum/foliate.git
-    source-tag: '3.3.0'
+    source: .
+    meson-parameters:
+      - --prefix=/snap/folivox/current/usr
     build-environment:
       - PKG_CONFIG_PATH: /snap/webkitgtk-6-gnome-2404-sdk/current/usr/lib/$CRAFT_ARCH_TRIPLET/pkgconfig:$PKG_CONFIG_PATH
-    meson-parameters:
-      - --prefix=/snap/foliate/current/usr
+      - PATH: $HOME/.cargo/bin:$PATH
     override-pull: |
       craftctl default
-      sed -i '1c#!/snap/foliate/current/gnome-platform/usr/bin/gjs -m' src/main.js
+      sed -i '1c#!/snap/folivox/current/gnome-platform/usr/bin/gjs -m' src/main.js
+    override-build: |
+      rustup default stable
+      craftctl default
     build-packages:
+      - cmake
+      - g++
+      - libasound2-dev
+      - pkg-config
       - xmlstarlet
     build-snaps:
+      - rustup
       - webkitgtk-6-gnome-2404-sdk/latest/stable
-    parse-info:
-      - usr/share/metainfo/com.github.johnfactotum.Foliate.metainfo.xml
-    organize:
-      snap/foliate/current/usr: usr
-  deps:
-    plugin: nil
     stage-packages:
-      - libspeechd2 # probably necessary, need testing
-    prime:
-      - usr/lib/*/libspeechd.so.*
-
+      - curl
+      - espeak-ng
+      - espeak-ng-data
+      - libasound2-plugins
+      - libasound2-data
+    parse-info:
+      - usr/share/metainfo/io.github.errusso.Folivox.metainfo.xml
+    organize:
+      snap/folivox/current/usr: usr
+  alsa:
+    plugin: dump
+    source: snap-local

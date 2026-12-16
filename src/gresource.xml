@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/com/github/johnfactotum/Foliate">
+  <gresource prefix="/io/github/errusso/Folivox">
     <file>annotations.js</file>
     <file>app.js</file>
     <file>book-info.js</file>
@@ -12,7 +12,8 @@
     <file>navbar.js</file>
     <file>search.js</file>
     <file>selection-tools.js</file>
-    <file>speech.js</file>
+    <file>kokoro.js</file>
+    <file>player.js</file>
     <file>themes.js</file>
     <file>toc.js</file>
     <file>tts.js</file>
@@ -34,7 +35,6 @@
     <file>ui/media-overlay-box.ui</file>
     <file>ui/navbar.ui</file>
     <file>ui/selection-popover.ui</file>
-    <file>ui/tts-box.ui</file>
     <file>ui/view-preferences-window.ui</file>
     <file alias="icons/scalable/actions/bookmark-filled-symbolic.svg">icons/hicolor/scalable/actions/bookmark-filled-symbolic.svg</file>
     <file alias="icons/scalable/actions/funnel-symbolic.svg">icons/hicolor/scalable/actions/funnel-symbolic.svg</file>
@@ -266,6 +266,7 @@
     <file>common/widgets.js</file>
     <file>reader/markup.js</file>
     <file>reader/reader.html</file>
+    <file>reader/narration.js</file>
     <file>reader/reader.js</file>
   </gresource>
 </gresources>

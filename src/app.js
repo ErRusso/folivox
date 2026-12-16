@@ -447,20 +447,16 @@ export const Application = GObject.registerClass({
             application_name: pkg.localeName,
             application_icon: pkg.name,
             version: pkg.version,
-            comments: _('Read e-books in style'),
-            developer_name: 'John Factotum',
-            developers: ['John Factotum'],
-            artists: ['John Factotum', 'Tobias Bernard <tbernard@gnome.org>'],
+            comments: _('Read e-books, or let them read to you. Based on Foliate by John Factotum.'),
+            developer_name: 'ErRusso',
+            developers: ['ErRusso', 'John Factotum (Foliate)'],
+            artists: ['Tobias Bernard <tbernard@gnome.org> (Foliate)'],
             // Translators: put your names here, one name per line
             // they will be shown in the "About" dialog
             translator_credits: _('translator-credits'),
             license_type: Gtk.License.GPL_3_0,
-            website: 'https://johnfactotum.github.io/foliate/',
-            issue_url: 'https://github.com/johnfactotum/foliate/issues',
-            support_url: 'https://github.com/johnfactotum/foliate/blob/gtk4/docs/faq.md',
-            debug_info: getDebugInfo(),
         })
-        win.add_link(_('Source Code'), 'https://github.com/johnfactotum/foliate')
+        win.add_link(_('Original Foliate'), 'https://github.com/johnfactotum/foliate')
         win.add_legal_section('foliate-js', null, Gtk.License.MIT_X11, null)
         win.add_legal_section('zip.js',
             'Copyright © 2022 Gildas Lormeau',

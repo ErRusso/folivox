@@ -2,6 +2,7 @@ import { makeBook, NotFoundError, UnsupportedTypeError } from '../foliate-js/vie
 import { Overlayer } from '../foliate-js/overlayer.js'
 import { FootnoteHandler } from '../foliate-js/footnotes.js'
 import { toPangoMarkup } from './markup.js'
+import { setupNarration, fromPage, nextSection, nextBlock, previousBlock } from './narration.js'
 
 const format = {}
 
@@ -277,6 +278,7 @@ class Reader {
     }
     async init() {
         this.view = document.createElement('foliate-view')
+        setupNarration(this.view)
         this.#handleEvents()
         await this.view.open(this.book)
         document.body.append(this.view)
@@ -423,10 +425,13 @@ class Reader {
                     this.printRange(range.startContainer.ownerDocument, range)
                     break
                 case 'speak-from-here':
-                    this.view.initTTS().then(() => emit({
-                        type: 'selection', action,
-                        ssml: this.view.tts.from(range),
-                    }))
+                    this.view.initTTS().then(() => {
+                        this.view.tts.unused = false
+                        emit({
+                            type: 'selection', action,
+                            ssml: this.view.tts.from(range),
+                        })
+                    })
                     break
             }
         })
@@ -461,6 +466,24 @@ class Reader {
         iframe.src = doc.defaultView.frameElement.src
         iframe.style.display = 'none'
         document.body.append(iframe)
+    }
+    ttsFromPage() {
+        return fromPage(this.view)
+    }
+    // Every way of moving must mark the chapter as begun, or resume and
+    // speed changes would jump back to the top of the page.
+    ttsNext(paused) {
+        return nextBlock(this.view, paused)
+    }
+    ttsPrev(paused) {
+        return previousBlock(this.view, paused)
+    }
+    ttsResume() {
+        // A new chapter has nothing to resume: start at the page on screen.
+        return this.view.tts.unused ? fromPage(this.view) : this.view.tts.resume()
+    }
+    ttsNextSection() {
+        return nextSection(this.view)
     }
     print() {
         this.printRange(this.view.renderer.getContents()[0]?.doc)

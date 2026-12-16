@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.errusso.Folivox</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Folivox</name>
+  <summary>Read e-books, or let them read to you</summary>
+  <description>
+    <p>An e-book reader based on Foliate, with local AI voices that read to you.</p>
+  </description>
+  <launchable type="desktop-id">io.github.errusso.Folivox.desktop</launchable>
+  <developer id="io.github.errusso"><name>ErRusso</name></developer>
+  <url type="homepage">https://github.com/ErRusso/folivox</url>
+  <content_rating type="oars-1.1"/>
+</component>

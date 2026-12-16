@@ -1,7 +1,7 @@
-Source: foliate
+Source: folivox
 Section: gnome
 Priority: optional
-Maintainer: John Factotum <50942278+johnfactotum@users.noreply.github.com>
+Maintainer: ErRusso <172048352+ErRusso@users.noreply.github.com>
 Build-Depends: debhelper-compat(=13),
 	gettext,
 	meson (>= 0.59),
@@ -9,22 +9,32 @@ Build-Depends: debhelper-compat(=13),
 	libglib2.0-dev (>= 2.54),
 	libgjs-dev,
 	desktop-file-utils,
-	appstream
+	appstream,
+	cargo,
+	rustc (>= 1.92),
+	cmake,
+	g++,
+	libasound2-dev,
+	ca-certificates
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
-Homepage: https://johnfactotum.github.io/foliate/
-Vcs-Browser: https://github.com/johnfactotum/foliate
-Vcs-Git: https://github.com/johnfactotum/foliate.git
+Homepage: https://github.com/ErRusso/folivox
 
-Package: foliate
-Architecture: all
-Depends: ${misc:Depends},
+Package: folivox
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends},
+	${misc:Depends},
 	gjs (>= 1.82),
 	gir1.2-gtk-4.0 (>= 4.12),
 	gir1.2-adw-1 (>= 1.8),
-	gir1.2-webkit-6.0
+	gir1.2-webkit-6.0,
+	espeak-ng,
+	curl
+Recommends: pipewire-alsa | libasound2-plugins
 Suggests: gir1.2-tracker-3.0
-Description: Read e-books in style
+Description: Read e-books, or let them read to you
+ A fork of Foliate with local AI voices (Kokoro and Piper).
+ .
  Supported formats:
    EPUB (.epub)
    Kindle (.azw, .azw3) and Mobipocket (.mobi)

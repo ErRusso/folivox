@@ -1,5 +1,5 @@
-project('com.github.johnfactotum.Foliate',
-    version: '3.3.0',
+project('io.github.errusso.Folivox',
+    version: '1.0.0',
     meson_version: '>= 0.59.0',
 )
 
@@ -17,6 +17,9 @@ endif
 subdir('data')
 subdir('src')
 subdir('po')
+if get_option('engine')
+    subdir('tts-engine')
+endif
 
 gnome.post_install(
     glib_compile_schemas: true,

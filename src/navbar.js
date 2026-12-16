@@ -120,11 +120,11 @@ GObject.registerClass({
 GObject.registerClass({
     GTypeName: 'FoliateNavBar',
     Template: pkg.moduleuri('ui/navbar.ui'),
-    Children: ['tts-box', 'media-overlay-box'],
+    Children: ['media-overlay-box'],
     InternalChildren: [
         'prev-image', 'next-image', 'back-image', 'forward-image',
         'progress-box', 'progress-scale', 'location-button',
-        'location-popover', 'tts-popover', 'tts-stack',
+        'location-popover', 'tts-popover', 'tts-stack', 'media-button',
         'time-book', 'time-section',
         'page-label', 'page-box', 'page-drop-down', 'page-total',
         'loc-entry', 'loc-total', 'cfi-entry',
@@ -231,7 +231,7 @@ GObject.registerClass({
         this._location_button.popup()
     }
     setTTSType(name) {
-        this._tts_stack.visible_child_name = name
+        this._media_button.visible = name === 'media-overlay'
         this._tts_popover.default_widget = this._tts_stack.visible_child.defaultWidget
     }
 })

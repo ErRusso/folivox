@@ -1,6 +1,8 @@
 #!/usr/bin/make -f
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+# The build may have no home folder for cargo to write to.
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
 
 %:
 	dh $@
@@ -10,4 +12,8 @@ override_dh_auto_configure:
 
 override_dh_auto_install:
 	dh_auto_install
-	find ./debian -type f -name "LICENSE" -delete
+	find ./debian/folivox -type f -name "LICENSE" -delete
+
+override_dh_clean:
+	dh_clean
+	rm -rf debian/cargo-home

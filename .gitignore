@@ -17,3 +17,6 @@ __pycache__
 *.pyc
 *_source.tar.bz2
 snap/.snapcraft
+data/gschemas.compiled
+.flatpak-builder/
+build-flatpak/

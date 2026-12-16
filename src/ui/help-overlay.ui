@@ -136,6 +136,12 @@
         </child>
         <child>
           <object class="AdwShortcutsItem">
+            <property name="accelerator">&lt;ctrl&gt;&lt;shift&gt;space</property>
+            <property name="title" translatable="yes">Read Aloud or Pause</property>
+          </object>
+        </child>
+        <child>
+          <object class="AdwShortcutsItem">
             <property name="accelerator">&lt;ctrl&gt;d</property>
             <property name="title" translatable="yes">Bookmark Current Location</property>
           </object>

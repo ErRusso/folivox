@@ -32,7 +32,7 @@
       <attribute name="action">viewer.help-overlay</attribute>
     </item>
     <item>
-      <attribute name="label" translatable="yes">About Foliate</attribute>
+      <attribute name="label" translatable="yes">About Folivox</attribute>
       <attribute name="action">app.about</attribute>
     </item>
   </section>
@@ -512,6 +512,13 @@
         </object>
       </child>
       <child type="content">
+        <object class="AdwToolbarView">
+          <child type="bottom">
+            <object class="FoliatePlayer" id="player">
+              <property name="visible" bind-source="player-button" bind-property="active" bind-flags="sync-create"/>
+            </object>
+          </child>
+          <property name="content">
         <object class="FoliateBookView" id="view">
           <property name="width-request">360</property>
           <property name="hexpand">True</property>
@@ -529,6 +536,13 @@
                           <property name="icon-name">sidebar-show-symbolic</property>
                           <property name="tooltip-text" translatable="yes">Sidebar</property>
                           <property name="active" bind-source="flap" bind-property="show-sidebar" bind-flags="sync-create|bidirectional"/>
+                        </object>
+                      </child>
+                      <child type="start">
+                        <object class="GtkToggleButton" id="player-button">
+                          <property name="icon-name">audio-headphones-symbolic</property>
+                          <property name="tooltip-text" translatable="yes">Read Aloud Player</property>
+                          <property name="active">True</property>
                         </object>
                       </child>
                       <child type="start">
@@ -649,6 +663,8 @@
               </child>
             </object>
           </child>
+        </object>
+          </property>
         </object>
       </child>
     </object>

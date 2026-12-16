@@ -1,1 +1,2 @@
 option('check_runtime_deps', type: 'boolean', description: 'Check run-time dependencies')
+option('engine', type: 'boolean', value: true, description: 'Build the voice engine (needs cargo)')

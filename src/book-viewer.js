@@ -19,6 +19,7 @@ import { AnnotationPopover, importAnnotations, exportAnnotations } from './annot
 import { SelectionPopover } from './selection-tools.js'
 import { ImageViewer } from './image-viewer.js'
 import { formatLanguageMap, formatAuthors, makeBookInfoWindow } from './book-info.js'
+import './player.js'
 import { themes, invertTheme, themeCssProvider } from './themes.js'
 import { dataStore, BookData } from './data.js'
 
@@ -401,10 +402,11 @@ GObject.registerClass({
     deleteAnnotation(x) { return this.#exec('reader.view.deleteAnnotation', x) }
     print() { return this.#exec('reader.print') }
     initTTS(x) { return this.#exec('reader.view.initTTS', x) }
-    ttsStart() { return this.#exec('reader.view.tts.start') }
-    ttsPrev(x) { return this.#exec('reader.view.tts.prev', x) }
-    ttsNext(x) { return this.#exec('reader.view.tts.next', x) }
-    ttsResume() { return this.#exec('reader.view.tts.resume') }
+    ttsStart() { return this.#exec('reader.ttsFromPage') }
+    ttsPrev(x) { return this.#exec('reader.ttsPrev', x) }
+    ttsNext(x) { return this.#exec('reader.ttsNext', x) }
+    ttsResume() { return this.#exec('reader.ttsResume') }
+    ttsNextSection() { return this.#exec('reader.ttsNextSection') }
     ttsSetMark(x) { return this.#exec('reader.view.tts.setMark', x) }
     mediaOverlayStart() { return this.#exec('reader.view.startMediaOverlay') }
     mediaOverlayPause() { return this.#exec('reader.view.mediaOverlay.pause') }
@@ -509,6 +511,7 @@ export const BookViewer = GObject.registerClass({
         'highlight-color': 'string',
     }),
     InternalChildren: [
+        'player', 'player-button',
         'top-overlay-box', 'top-overlay-stack',
         'error-page', 'error-page-expander', 'error-page-details',
         'view', 'flap', 'breakpoint-bin', 'sidebar', 'resize-handle',
@@ -708,7 +711,7 @@ export const BookViewer = GObject.registerClass({
             this._annotation_view.filter(entry.text))
 
         // TTS
-        utils.connect(this._navbar.tts_box, {
+        utils.connect(this._player, {
             'init': () => this._view.initTTS(),
             'start': () => this._view.ttsStart(),
             'resume': () => this._view.ttsResume(),
@@ -718,7 +721,7 @@ export const BookViewer = GObject.registerClass({
             'forward-paused': () => this._view.ttsNext(true),
             'highlight': (_, mark) => this._view.ttsSetMark(mark),
             // FIXME: check if at end
-            'next-section': () => this._view.next().then(() => true),
+            'next-section': () => this._view.ttsNextSection(),
         })
         utils.connect(this._navbar.media_overlay_box, {
             'start': () => this._view.mediaOverlayStart(),
@@ -734,6 +737,7 @@ export const BookViewer = GObject.registerClass({
         // setup actions
         const actions = utils.addMethods(this, {
             actions: [
+                'play-pause',
                 'toggle-sidebar', 'toggle-search', 'show-location',
                 'toggle-toc', 'toggle-annotations', 'toggle-bookmarks',
                 'preferences', 'help-overlay', 'show-info', 'bookmark',
@@ -774,10 +778,15 @@ export const BookViewer = GObject.registerClass({
             '<alt>Left|<alt>KP_Left': 'view.back',
             '<alt>Right|<alt>KP_Right': 'view.forward',
             '<ctrl>p': 'view.print',
+            '<ctrl><shift>space': 'viewer.play-pause',
         }
         this.add_controller(utils.addShortcuts(shortcuts))
         // TODO: disable these when pinch zoomed
         this._view.webView.add_controller(utils.addShortcuts(shortcuts))
+    }
+    playPause() {
+        this._player_button.active = true
+        this._player.toggle()
     }
     #onError({ id, message, stack }) {
         const desc = id === 'not-found' ? _('File not found')
@@ -818,7 +827,11 @@ export const BookViewer = GObject.registerClass({
         this._navbar.loadSectionFractions(reader.sectionFractions)
         this._navbar.loadPageList(book.pageList, reader.pageTotal)
         this._navbar.loadLandmarks(book.landmarks)
-        this._navbar.setTTSType(book.media?.duration ? 'media-overlay' : 'tts')
+        const hasAudio = !!book.media?.duration
+        this._navbar.setTTSType(hasAudio ? 'media-overlay' : 'tts')
+        this._player_button.visible = !hasAudio
+        this._player_button.active = !hasAudio
+        if (!hasAudio) this._player.load([book.metadata.language].flat()[0])
 
         const cover = await this._view.getCover()
         this.#cover = cover
@@ -953,8 +966,10 @@ export const BookViewer = GObject.registerClass({
                         : format.vprintf(_('‘%s’'), [text])
             utils.setClipboardText(result, this.root)
         }
-        else if (action === 'speak-from-here')
-            this._navbar.tts_box.speak(payload.ssml)
+        else if (action === 'speak-from-here') {
+            this._player_button.active = true
+            this._player.speak(payload.ssml)
+        }
     }
     #createOverlay({ index }) {
         if (!this.#data) return
@@ -1069,7 +1084,7 @@ export const BookViewer = GObject.registerClass({
         dialog.present(this.root)
     }
     vfunc_unroot() {
-        this._navbar.tts_box.kill()
+        this._player.kill()
         this._view.viewSettings.unbindSettings()
         this._view.fontSettings.unbindSettings()
         utils.disconnectWith(this, this.#data.annotations)

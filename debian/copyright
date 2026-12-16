@@ -1,10 +1,11 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: foliate
-Upstream-Contact: John Factotum <50942278+johnfactotum@users.noreply.github.com>
-Source: https://github.com/johnfactotum/foliate
+Upstream-Name: folivox
+Upstream-Contact: ErRusso <172048352+ErRusso@users.noreply.github.com>
+Source: https://github.com/ErRusso/folivox
 
 Files: *
-Copyright: John Factotum
+Copyright: John Factotum (Foliate)
+ ErRusso (Folivox)
 License: GPL-3.0+
 
 Files: src/foliate-js/*

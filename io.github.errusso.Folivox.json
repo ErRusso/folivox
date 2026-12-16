@@ -1,0 +1,49 @@
+{
+    "app-id" : "io.github.errusso.Folivox",
+    "runtime" : "org.gnome.Platform",
+    "runtime-version" : "49",
+    "sdk" : "org.gnome.Sdk",
+    "sdk-extensions" : ["org.freedesktop.Sdk.Extension.rust-stable"],
+    "command" : "folivox",
+    "finish-args" : [
+        "--share=network",
+        "--share=ipc",
+        "--socket=fallback-x11",
+        "--socket=wayland",
+        "--socket=pulseaudio",
+        "--device=dri",
+        "--add-policy=Tracker3.dbus:org.freedesktop.Tracker3.Miner.Files=tracker:Documents"
+    ],
+    "modules" : [
+        {
+            "name" : "espeak-ng",
+            "buildsystem" : "cmake-ninja",
+            "builddir" : true,
+            "build-options" : { "build-args" : ["--share=network"] },
+            "config-opts" : ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"],
+            "sources" : [
+                {
+                    "type" : "git",
+                    "url" : "https://github.com/espeak-ng/espeak-ng.git",
+                    "tag" : "1.52.0"
+                }
+            ]
+        },
+        {
+            "name" : "folivox",
+            "buildsystem" : "meson",
+            "build-options" : {
+                "append-path" : "/usr/lib/sdk/rust-stable/bin",
+                "env" : { "CARGO_HOME" : "/run/build/folivox/cargo" },
+                "build-args" : ["--share=network"]
+            },
+            "sources" : [
+                {
+                    "type" : "dir",
+                    "path" : ".",
+                    "skip" : ["tts-engine/target", ".flatpak-builder", "build-flatpak"]
+                }
+            ]
+        }
+    ]
+}
