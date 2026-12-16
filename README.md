@@ -12,6 +12,12 @@ voices.
 
 ![Folivox reads a book and highlights the sentence](data/screenshots/folivox.png)
 
+## Download
+
+Get the Debian package from the
+[latest release](https://github.com/ErRusso/folivox/releases/latest). It needs
+Ubuntu 25.10 or later, or another system with GJS 1.82 and libadwaita 1.8.
+
 ## Run
 
 ```
