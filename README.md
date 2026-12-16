@@ -33,7 +33,8 @@ The build needs the network: cargo downloads crates, ONNX Runtime and the
 Japanese dictionary. It needs Rust 1.92 or later.
 
 - Flatpak: `flatpak-builder --user --install --force-clean build-flatpak io.github.errusso.Folivox.json`
-- Snap: `snapcraft`
+- Snap: does not build yet. The app needs newer libraries than the Snap runtime
+  with WebKitGTK has. `snapcraft.yaml` is ready for when that runtime exists.
 - Debian: `dpkg-buildpackage -us -uc`. If your `rustc` package is older than
   1.92, install Rust with `rustup` and add `-d`.
 
